@@ -1,0 +1,5 @@
+<resources>
+    <item name="container" type="id" />
+    <item name="toolbar" type="id" />
+    <item name="bottom" type="id" />
+</resources>

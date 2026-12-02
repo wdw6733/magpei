@@ -1,0 +1,9 @@
+<resources>
+    <color name="brand">#FF1F6FEB</color>
+    <color name="brand_dark">#FF0B3D91</color>
+    <color name="ok">#FF1A7F37</color>
+    <color name="warn">#FFB26A00</color>
+    <color name="bad">#FFCF222E</color>
+    <color name="muted">#FF6E7781</color>
+    <color name="ic_bg">#FF101828</color>
+</resources>
