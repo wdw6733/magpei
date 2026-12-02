@@ -48,6 +48,7 @@ class HostActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        C.init(this)
         Store.init(this)
         if (Api.conn == null) Api.use(Store.current())
         val key = intent.getStringExtra("key") ?: "json"
@@ -58,6 +59,11 @@ class HostActivity : AppCompatActivity() {
         toolbar.id = R.id.toolbar
         toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
         toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        toolbar.setBackgroundColor(C.BG)
+        toolbar.navigationIcon?.setTint(C.FG)
+        toolbar.setTitleTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_TitleLarge)
+        toolbar.setTitleTextColor(C.FG)
+        root.setBackgroundColor(C.BG)
         root.addView(toolbar, lp())
         val c = FrameLayout(this)
         c.id = R.id.container

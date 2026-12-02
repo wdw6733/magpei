@@ -80,9 +80,11 @@ class ChatFragment : Fragment(), Titled {
         t.setTextIsSelectable(true)
         t.setPadding(ctx.dp(12), ctx.dp(9), ctx.dp(12), ctx.dp(9))
         t.background = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = ctx.dp(14).toFloat()
-            setColor(if (me) 0x221F6FEB else 0x14000000)
+            cornerRadius = ctx.dp(16).toFloat()
+            setColor(if (me) C.ACCENT_SOFT else C.CARD)
+            if (!me) setStroke(ctx.dp(1), C.LINE)
         }
+        t.setTextColor(C.FG)
         val p = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         p.gravity = if (me) Gravity.END else Gravity.START
         p.bottomMargin = ctx.dp(8)

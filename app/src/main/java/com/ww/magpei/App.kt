@@ -21,6 +21,7 @@ class App : Application() {
                 prev?.uncaughtException(t, e)
             }
         }
+        C.init(this)
         try { Store.init(this) } catch (_: Throwable) {}
         try { Api.use(Store.current()) } catch (_: Throwable) {}
     }

@@ -48,12 +48,32 @@ fun Context.copy(text: String, label: String = "magpie") {
     toast("已复制")
 }
 
+/** 主题色：跟随网页版配色，深色模式自动切换（每个 Activity 创建时 C.init）。 */
 object C {
-    const val OK = 0xFF1A7F37.toInt()
-    const val WARN = 0xFFB26A00.toInt()
-    const val BAD = 0xFFCF222E.toInt()
-    const val INFO = 0xFF1F6FEB.toInt()
-    const val MUTED = 0xFF6E7781.toInt()
+    var night = false
+    val OK get() = if (night) 0xFF6FD99B.toInt() else 0xFF189A58.toInt()
+    val WARN get() = if (night) 0xFFF2B544.toInt() else 0xFFB45309.toInt()
+    val BAD get() = if (night) 0xFFFF9592.toInt() else 0xFFCE2C31.toInt()
+    val INFO get() = if (night) 0xFFA5B4FC.toInt() else 0xFF4F46E5.toInt()
+    val MUTED get() = if (night) 0xFFA1A1AA.toInt() else 0xFF85858D.toInt()
+    val FG get() = if (night) 0xFFEDEDF1.toInt() else 0xFF1C1C21.toInt()
+    val CARD get() = if (night) 0xFF25262C.toInt() else 0xFFFFFFFF.toInt()
+    val BG get() = if (night) 0xFF1B1C20.toInt() else 0xFFF4F4F6.toInt()
+    val LINE get() = if (night) 0xFF333339.toInt() else 0xFFE3E3E8.toInt()
+    val ACCENT get() = INFO
+    val ACCENT_SOFT get() = if (night) 0xFF2B2C47.toInt() else 0xFFEEEDFD.toInt()
+
+    fun init(ctx: Context) {
+        night = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+    }
+
+    fun soft(color: Int, a: Int = if (night) 46 else 30) = Color.argb(a, Color.red(color), Color.green(color), Color.blue(color))
+}
+
+fun rounded(ctx: Context, color: Int, radius: Int = 12, stroke: Int? = null): GradientDrawable = GradientDrawable().apply {
+    cornerRadius = ctx.dp(radius).toFloat()
+    setColor(color)
+    if (stroke != null) setStroke(ctx.dp(1), stroke)
 }
 
 fun vbox(ctx: Context, pad: Int = 0): LinearLayout = LinearLayout(ctx).apply {
@@ -85,10 +105,61 @@ fun ViewGroup.title(s: String) = text(s, 17f, bold = true)
 fun ViewGroup.muted(s: String, size: Float = 12.5f) = text(s, size, color = C.MUTED)
 
 fun ViewGroup.section(s: String): TextView {
-    val t = text(s, 13f, bold = true, color = context.attrColor(androidx.appcompat.R.attr.colorPrimary))
-    (t.layoutParams as? LinearLayout.LayoutParams)?.let { it.topMargin = context.dp(14); it.bottomMargin = context.dp(4) }
-    t.setPadding(context.dp(4), context.dp(14), 0, context.dp(4))
+    val t = text(s, 12.5f, bold = true, color = C.MUTED)
+    t.letterSpacing = 0.04f
+    t.setPadding(context.dp(6), context.dp(18), 0, context.dp(8))
     return t
+}
+
+/** 空状态。 */
+fun ViewGroup.empty(msg: String, emoji: String = "🪶") {
+    val b = vbox(context)
+    b.gravity = Gravity.CENTER_HORIZONTAL
+    b.setPadding(0, context.dp(40), 0, context.dp(40))
+    b.text(emoji, 34f).gravity = Gravity.CENTER
+    b.text(msg, 13.5f, color = C.MUTED).apply { gravity = Gravity.CENTER; setPadding(0, context.dp(8), 0, 0) }
+    addView(b, lp())
+}
+
+/** 列表项：彩色图标块 + 标题 + 说明 + 箭头，整行可点。 */
+fun ViewGroup.listItem(emoji: String, title: String, sub: String = "", tint: Int = C.ACCENT, divider: Boolean = true, go: () -> Unit) {
+    val ctx = context
+    if (divider && childCount > 0) addView(View(ctx).apply { setBackgroundColor(C.LINE) }, lp(h = 1).apply { marginStart = ctx.dp(52) })
+    val r = hbox(ctx)
+    r.setPadding(0, ctx.dp(11), 0, ctx.dp(11))
+    val tv = ctx.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
+    r.foreground = tv.getDrawable(0); tv.recycle()
+    val ic = TextView(ctx); ic.text = emoji; ic.textSize = 18f; ic.gravity = Gravity.CENTER
+    ic.background = rounded(ctx, C.soft(tint), 10)
+    r.addView(ic, LinearLayout.LayoutParams(ctx.dp(38), ctx.dp(38)).apply { marginEnd = ctx.dp(14) })
+    val col = vbox(ctx)
+    col.text(title, 15f, bold = true)
+    if (sub.isNotEmpty()) col.text(sub, 12.5f, color = C.MUTED).apply { setPadding(0, ctx.dp(2), 0, 0) }
+    r.addView(col, lp(0, weight = 1f))
+    val ch = android.widget.ImageView(ctx); ch.setImageResource(R.drawable.ic_chevron)
+    r.addView(ch)
+    r.setOnClickListener { go() }
+    addView(r, lp())
+}
+
+/** 数字指标格子：每行 cols 个。 */
+fun ViewGroup.stats(items: List<Triple<String, String, Int?>>, cols: Int = 3) {
+    val ctx = context
+    items.chunked(cols).forEachIndexed { ri, chunk ->
+        val r = LinearLayout(ctx); r.orientation = LinearLayout.HORIZONTAL
+        for (i in 0 until cols) {
+            val cell = vbox(ctx)
+            cell.setPadding(ctx.dp(12), ctx.dp(10), ctx.dp(8), ctx.dp(10))
+            val it = chunk.getOrNull(i)
+            if (it != null) {
+                cell.background = rounded(ctx, if (it.third != null) C.soft(it.third!!) else C.BG, 12)
+                cell.text(it.second, 18f, bold = true, color = it.third)
+                cell.text(it.first, 11.5f, color = C.MUTED)
+            }
+            r.addView(cell, lp(0, weight = 1f).apply { if (i < cols - 1) marginEnd = ctx.dp(8) })
+        }
+        addView(r, lp().apply { if (ri > 0) topMargin = ctx.dp(8) })
+    }
 }
 
 fun ViewGroup.gap(h: Int = 8) { addView(View(context), lp(h = context.dp(h))) }
@@ -97,16 +168,16 @@ fun ViewGroup.gap(h: Int = 8) { addView(View(context), lp(h = context.dp(h))) }
 fun ViewGroup.card(onClick: (() -> Unit)? = null): LinearLayout {
     val ctx = context
     val c = MaterialCardView(ctx)
-    c.radius = ctx.dp(14).toFloat()
+    c.radius = ctx.dp(16).toFloat()
     c.cardElevation = 0f
     c.strokeWidth = ctx.dp(1)
-    c.strokeColor = ctx.attrColor(com.google.android.material.R.attr.colorOutlineVariant)
-    c.setCardBackgroundColor(ctx.attrColor(com.google.android.material.R.attr.colorSurfaceContainerLow))
-    val inner = vbox(ctx, 14)
+    c.strokeColor = C.LINE
+    c.setCardBackgroundColor(C.CARD)
+    val inner = vbox(ctx, 16)
     c.addView(inner)
     if (onClick != null) { c.isClickable = true; c.isFocusable = true; c.setOnClickListener { onClick() } }
     val p = lp()
-    p.bottomMargin = ctx.dp(10)
+    p.bottomMargin = ctx.dp(12)
     addView(c, p)
     return inner
 }
@@ -116,11 +187,9 @@ fun ViewGroup.tag(s: String, color: Int): TextView {
     t.text = s
     t.textSize = 11.5f
     t.setTextColor(color)
-    t.setPadding(context.dp(8), context.dp(2), context.dp(8), context.dp(2))
-    t.background = GradientDrawable().apply {
-        cornerRadius = context.dp(10).toFloat()
-        setColor(Color.argb(28, Color.red(color), Color.green(color), Color.blue(color)))
-    }
+    t.setTypeface(t.typeface, Typeface.BOLD)
+    t.setPadding(context.dp(9), context.dp(3), context.dp(9), context.dp(3))
+    t.background = rounded(context, C.soft(color), 99)
     val p = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     p.marginEnd = context.dp(6)
     addView(t, p)
@@ -140,13 +209,22 @@ fun ViewGroup.row(): LinearLayout {
 }
 
 fun ViewGroup.button(s: String, outlined: Boolean = true, onClick: () -> Unit): MaterialButton {
-    val style = if (outlined) com.google.android.material.R.attr.materialButtonOutlinedStyle else com.google.android.material.R.attr.materialButtonStyle
-    val b = MaterialButton(context, null, style)
+    val b = MaterialButton(context, null, com.google.android.material.R.attr.materialButtonStyle)
     b.text = s
     b.isAllCaps = false
     b.minimumHeight = 0
     b.minHeight = context.dp(38)
+    b.minWidth = 0; b.minimumWidth = 0
     b.insetTop = 0; b.insetBottom = 0
+    b.cornerRadius = context.dp(12)
+    b.textSize = 13.5f
+    b.elevation = 0f; b.stateListAnimator = null
+    if (outlined) {
+        // 柔和按钮：浅色底 + 主题色字
+        b.backgroundTintList = android.content.res.ColorStateList.valueOf(C.ACCENT_SOFT)
+        b.setTextColor(C.ACCENT)
+        b.rippleColor = android.content.res.ColorStateList.valueOf(C.soft(C.ACCENT, 50))
+    }
     b.setPadding(context.dp(14), 0, context.dp(14), 0)
     b.setOnClickListener { onClick() }
     val p = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -172,17 +250,19 @@ fun ViewGroup.switchRow(label: String, checked: Boolean, sub: String? = null, on
 fun ViewGroup.kv(k: String, v: String) {
     val r = hbox(context)
     r.gravity = Gravity.TOP
-    val a = TextView(context); a.text = k; a.textSize = 13f; a.setTextColor(C.MUTED)
-    r.addView(a, LinearLayout.LayoutParams(context.dp(96), ViewGroup.LayoutParams.WRAP_CONTENT))
-    val b = TextView(context); b.text = v; b.textSize = 13.5f; b.setTextIsSelectable(true)
+    val a = TextView(context); a.text = k; a.textSize = 12.5f; a.setTextColor(C.MUTED)
+    r.addView(a, LinearLayout.LayoutParams(context.dp(92), ViewGroup.LayoutParams.WRAP_CONTENT))
+    val b = TextView(context); b.text = v; b.textSize = 13.5f; b.setTextIsSelectable(true); b.setTextColor(C.FG)
     r.addView(b, lp(0, weight = 1f))
-    val p = lp(); p.topMargin = context.dp(3)
+    val p = lp(); p.topMargin = context.dp(6)
     addView(r, p)
 }
 
 fun field(ctx: Context, hint: String, value: String = "", secret: Boolean = false, multi: Boolean = false, number: Boolean = false): Pair<TextInputLayout, TextInputEditText> {
     val til = TextInputLayout(ctx, null, com.google.android.material.R.attr.textInputOutlinedStyle)
     til.hint = hint
+    val rr = ctx.dp(12).toFloat()
+    til.setBoxCornerRadii(rr, rr, rr, rr)
     val et = TextInputEditText(til.context)
     et.setText(value)
     et.inputType = when {
@@ -340,6 +420,7 @@ object JsonRender {
         val ctx = parent.context
         val h = TextView(ctx)
         h.text = "▸ $head"
+        h.setTextColor(C.FG)
         h.textSize = 13.5f
         h.setTypeface(h.typeface, Typeface.BOLD)
         h.setPadding(0, ctx.dp(6), 0, ctx.dp(4))

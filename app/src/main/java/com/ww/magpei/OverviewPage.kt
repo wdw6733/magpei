@@ -19,8 +19,15 @@ class OverviewPage : Page() {
         // 实例
         val s = st.await().getOrThrow()
         val c = box.card()
-        val head = c.row()
-        head.text("magpie ${s.optString("version")}", 18f, bold = true)
+        val head = hbox(requireContext())
+        val logo = android.widget.ImageView(requireContext()); logo.setImageResource(R.drawable.ic_bird)
+        logo.background = rounded(requireContext(), C.BG, 12); logo.setPadding(requireContext().dp(6), requireContext().dp(6), requireContext().dp(6), requireContext().dp(6))
+        head.addView(logo, LinearLayout.LayoutParams(requireContext().dp(44), requireContext().dp(44)).apply { marginEnd = requireContext().dp(12) })
+        val hc = vbox(requireContext())
+        hc.text("magpie ${s.optString("version")}", 18f, bold = true)
+        hc.text("运行中", 12f, color = C.OK)
+        head.addView(hc, lp(0, weight = 1f))
+        c.addView(head, lp().apply { bottomMargin = requireContext().dp(6) })
         c.kv("网关", s.optString("gateway"))
         c.kv("数据目录", s.optString("dir"))
         val name = s.optString("instanceName", s.optString("name", ""))
@@ -34,16 +41,17 @@ class OverviewPage : Page() {
         us.await().onSuccess { u ->
             box.section("今日用量")
             val k = box.card { HostActivity.open(requireContext(), "usage") }
-            val g = k.row()
-            stat(g, "请求", num(u.optDouble("calls", 0.0)))
-            stat(g, "失败", num(u.optDouble("errors", 0.0)), if (u.optInt("errors") > 0) C.BAD else null)
-            stat(g, "输入", num(u.optDouble("input", 0.0)))
-            stat(g, "输出", num(u.optDouble("output", 0.0)))
-            stat(g, "缓存读", num(u.optDouble("cache_read", 0.0)))
-            stat(g, "花费", money(u.optDouble("cost", 0.0)))
+            k.stats(listOf(
+                Triple("请求", num(u.optDouble("calls", 0.0)), null),
+                Triple("失败", num(u.optDouble("errors", 0.0)), if (u.optInt("errors") > 0) C.BAD else null),
+                Triple("花费", money(u.optDouble("cost", 0.0)), C.ACCENT),
+                Triple("输入", num(u.optDouble("input", 0.0)), null),
+                Triple("输出", num(u.optDouble("output", 0.0)), null),
+                Triple("缓存读", num(u.optDouble("cache_read", 0.0)), null),
+            ))
             val top = u.optJSONArray("models").objs().take(4)
             if (top.isNotEmpty()) {
-                k.gap(6)
+                k.gap(10)
                 for (m in top) k.muted("${m.optString("name", m.optString("id"))} · ${m.optInt("calls")} 次 · ${money(m.optDouble("cost", 0.0))}", 12.5f)
             }
         }.onFailure { box.muted("用量读取失败：${it.message}") }

@@ -152,31 +152,23 @@ class MorePage : Page() {
 
     override suspend fun load(box: LinearLayout) {
         val ctx = requireContext()
-        fun item(c: LinearLayout, title: String, sub: String, go: () -> Unit) {
-            val l = vbox(ctx)
-            l.setPadding(0, ctx.dp(9), 0, ctx.dp(9))
-            l.text(title, 15f, bold = true)
-            l.muted(sub)
-            l.setOnClickListener { go() }
-            c.addView(l)
-        }
         box.section("管理")
         val a = box.card()
-        item(a, "网关 Key", "新建 / 限额 / 限定模型 / 轮换 / 权限") { HostActivity.open(ctx, "keys") }
-        item(a, "用量统计", "今天 / 7 天 / 30 天，按模型、供应商、智能体") { HostActivity.open(ctx, "usage") }
-        item(a, "请求明细", "每一次调用的模型、耗时、Token、花费、错误") { HostActivity.open(ctx, "requests", "today") }
-        item(a, "额度 / 余额", "订阅窗口、套餐与中转余额") { HostActivity.open(ctx, "quotas") }
-        item(a, "会话", "各智能体的会话与内容") { HostActivity.open(ctx, "sessions") }
-        item(a, "配置档", "保存 / 应用 / 改名 / 删除") { HostActivity.open(ctx, "profiles") }
-        item(a, "网关 / 实时", "暂停恢复、实时流量、最近路由") { HostActivity.open(ctx, "gateway") }
-        item(a, "设置", "全部 260 多项设置，可直接修改") { HostActivity.open(ctx, "settings") }
+        a.listItem("🔑", "网关 Key", "新建 / 限额 / 限定模型 / 轮换 / 权限") { HostActivity.open(ctx, "keys") }
+        a.listItem("📊", "用量统计", "今天 / 7 天 / 30 天，按模型、供应商、智能体") { HostActivity.open(ctx, "usage") }
+        a.listItem("🧾", "请求明细", "每一次调用的模型、耗时、Token、花费、错误") { HostActivity.open(ctx, "requests", "today") }
+        a.listItem("💳", "额度 / 余额", "订阅窗口、套餐与中转余额") { HostActivity.open(ctx, "quotas") }
+        a.listItem("💬", "会话", "各智能体的会话与内容") { HostActivity.open(ctx, "sessions") }
+        a.listItem("🗂️", "配置档", "保存 / 应用 / 改名 / 删除") { HostActivity.open(ctx, "profiles") }
+        a.listItem("🛰️", "网关 / 实时", "暂停恢复、实时流量、最近路由") { HostActivity.open(ctx, "gateway") }
+        a.listItem("⚙️", "设置", "全部 260 多项设置，可直接修改") { HostActivity.open(ctx, "settings") }
 
         box.section("工具")
         val b = box.card()
-        item(b, "对话", "用网关 Key 直接和任意模型聊天（流式）") { HostActivity.open(ctx, "chat") }
-        item(b, "API 控制台", "任意 GET / POST 调用 magpie 的全部 400+ 接口") { HostActivity.open(ctx, "console") }
-        item(b, "完整网页版", "自动登录的官方网页，覆盖所有剩余功能") { HostActivity.open(ctx, "web") }
-        item(b, "连接", "地址、Web 密钥、网关 Key，多配置切换") { HostActivity.open(ctx, "conn") }
+        b.listItem("✨", "对话", "用网关 Key 直接和任意模型聊天（流式）") { HostActivity.open(ctx, "chat") }
+        b.listItem("💻", "API 控制台", "任意 GET / POST 调用 magpie 的全部 400+ 接口") { HostActivity.open(ctx, "console") }
+        b.listItem("🌐", "完整网页版", "自动登录的官方网页，覆盖所有剩余功能") { HostActivity.open(ctx, "web") }
+        b.listItem("🔗", "连接", "地址、Web 密钥、网关 Key，多配置切换") { HostActivity.open(ctx, "conn") }
 
         box.section("数据浏览（只读）")
         val d = box.card()
@@ -188,7 +180,7 @@ class MorePage : Page() {
             "/api/remote" to "远程 magpie", "/api/davsync" to "WebDAV 同步", "/api/autobackup" to "自动备份",
             "/api/whatsnew" to "更新内容", "/api/drift" to "配置漂移", "/api/account-groups" to "账号组",
         )
-        for ((p, t) in browse) item(d, t, p) { HostActivity.open(ctx, "json", p) }
+        for ((p, t) in browse) d.listItem("📁", t, p, tint = C.MUTED) { HostActivity.open(ctx, "json", p) }
         box.gap(10)
         box.muted("Magpie 管家 ${BuildConfig.VERSION_NAME} · 非官方客户端，接口与 magpie 网页版一致", 11.5f)
     }

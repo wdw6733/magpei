@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.Magpei" parent="Base.Magpei">
+        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
+    </style>
+</resources>

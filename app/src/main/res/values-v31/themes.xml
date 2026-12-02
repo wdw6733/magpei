@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Magpei" parent="Base.Magpei">
+        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
+        <item name="android:windowSplashScreenBackground">@color/bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+    </style>
+</resources>
